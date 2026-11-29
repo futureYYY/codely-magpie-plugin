@@ -46,6 +46,8 @@ Whatever the account's `/v1/models` lists; today:
 - `codely/codely-air` — Air
 - `codely/codely-vl` — VL
 
+> Basic, Flash and Air are aliases of DeepSeek-V4.1-Flash at different rates; the plugin uses the short names so they no longer look identical in a picker.
+
 ## How it works
 
 1. `GET https://codely.tuanjie.cn/api/api-token/cli-api-key` with the session token → `sk-…` LiteLLM key.

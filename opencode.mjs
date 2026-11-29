@@ -292,7 +292,7 @@ const plugin = async () => ({
               m.id,
               runtimeModel({
                 id: m.id,
-                name: m.display_name || known.name || m.id,
+                name: known.name || m.display_name || m.id,
                 context: Number(m.max_model_len) || known.context || 256000,
                 images: m.is_vlm ?? known.images ?? false,
                 efforts: known.efforts ?? [],

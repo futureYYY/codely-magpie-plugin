@@ -46,6 +46,8 @@ magpie plugin login codely
 - `codely/codely-air` — Air
 - `codely/codely-vl` — VL
 
+> `Basic`、`Flash`、`Air` 在网关里都是 DeepSeek-V4.1-Flash 的别名，倍率不同；插件用短名区分，列表里不会再出现三个同名条目。
+
 ## 工作原理
 
 1. 用 session token 调 `GET https://codely.tuanjie.cn/api/api-token/cli-api-key`，换到 `sk-…` LiteLLM key。
