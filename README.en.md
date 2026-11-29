@@ -48,6 +48,13 @@ Whatever the account's `/v1/models` lists; today:
 
 > Basic, Flash and Air are aliases of DeepSeek-V4.1-Flash at different rates; the plugin uses the short names so they no longer look identical in a picker.
 
+## Daily check-in
+
+Codely's check-in goes through the Codely client running on this computer (`controlPlane/initUosPointsCheckIn` / `checkInUosPoints`). With the Codely check-in switch on under magpie's Settings → Usage → Plugins, it runs daily:
+
+- Codely must be running; otherwise the hook reports `inactive` (opening Codely checks in by itself);
+- Observed: +300 credits per day, 12 levels a month.
+
 ## How it works
 
 1. `GET https://codely.tuanjie.cn/api/api-token/cli-api-key` with the session token → `sk-…` LiteLLM key.

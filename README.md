@@ -48,6 +48,13 @@ magpie plugin login codely
 
 > `Basic`、`Flash`、`Air` 在网关里都是 DeepSeek-V4.1-Flash 的别名，倍率不同；插件用短名区分，列表里不会再出现三个同名条目。
 
+## 每日签到
+
+Codely 的签到走本机运行中的 Codely 客户端（`controlPlane/initUosPointsCheckIn` / `checkInUosPoints`）。在 magpie 的 Settings → Usage → Plugins 打开 Codely 签到后，每天自动调用：
+
+- **需要 Codely 正在运行**；没开时返回 `inactive`，打开 Codely 后客户端自己也会签到；
+- 实测每次 +300 积分，每月 12 级。
+
 ## 工作原理
 
 1. 用 session token 调 `GET https://codely.tuanjie.cn/api/api-token/cli-api-key`，换到 `sk-…` LiteLLM key。

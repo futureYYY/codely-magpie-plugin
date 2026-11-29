@@ -105,6 +105,82 @@ function tokenOf(auth) {
   return String(auth?.key ?? auth?.access ?? "").trim();
 }
 
+function appLockPath() {
+  return process.env.CODELY_APP_LOCK || join(homedir(), ".codely", "app.lock.meta.json");
+}
+
+function readAppLock() {
+  try {
+    return JSON.parse(readFileSync(appLockPath(), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+async function localPost(port, messageType, data, workspaceDir) {
+  const res = await fetch(`http://127.0.0.1:${port}/api/tauri/invoke`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: `http://127.0.0.1:${port}` },
+    body: JSON.stringify({ messageType, data: data ?? {}, workspaceDir }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {}
+  return { status: res.status, json };
+}
+
+function contentOf(json) {
+  return json?.data?.content ?? json?.content ?? null;
+}
+
+async function codelyCheckin() {
+  const lock = readAppLock();
+  const port = Number(lock?.http_port);
+  if (!port) return { outcome: "inactive", message: "Codely is not running; open Codely to check in" };
+  let workspace = "";
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/tauri/hub/workspaces`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.ok) {
+      const body = await res.json();
+      const list = Array.isArray(body?.workspaces) ? body.workspaces : [];
+      const ws = list.find((w) => w?.isHomeWorkspace) || list[0];
+      workspace = ws?.workspaceDir || "";
+    }
+  } catch {
+    return { outcome: "inactive", message: "Codely is not running; open Codely to check in" };
+  }
+  if (!workspace) return { outcome: "inactive", message: "Open Codely once so it has a workspace" };
+  let init;
+  try {
+    init = await localPost(port, "controlPlane/initUosPointsCheckIn", {}, workspace);
+  } catch {
+    return { outcome: "inactive", message: "Codely is not running; open Codely to check in" };
+  }
+  const snap = contentOf(init.json);
+  if (!snap) return { outcome: "failed", message: `Codely check-in: unreadable snapshot (HTTP ${init.status})` };
+  const credit = () => {
+    const q = Number(snap?.rewards?.[0]?.quantity);
+    return Number.isFinite(q) && q > 0 ? q : undefined;
+  };
+  if (snap.canCheckIn === false || snap.checkInStatus === "COMPLETED") {
+    return { outcome: "done", ...(credit() ? { credit: credit() } : {}) };
+  }
+  let claim;
+  try {
+    claim = await localPost(port, "controlPlane/checkInUosPoints", {}, workspace);
+  } catch (e) {
+    return { outcome: "failed", message: `Codely check-in: ${e?.message ?? String(e)}` };
+  }
+  const c = contentOf(claim.json);
+  if (claim.status !== 200) return { outcome: "failed", message: `Codely check-in: HTTP ${claim.status}` };
+  if (c?.outcome === "failed" || c?.error) return { outcome: "failed", message: String(c.error || "claim failed") };
+  return { outcome: "claimed", ...(credit() ? { credit: credit() } : {}) };
+}
+
 function signingKey(cliKey) {
   const material = createHmac("sha256", Buffer.from(signingKeyHex(), "hex"))
     .update("codely-signing-v1")
@@ -248,6 +324,7 @@ const plugin = async () => ({
         }),
       },
     ],
+    checkin: codelyCheckin,
     async loader(getAuth) {
       const auth = await getAuth();
       if (!tokenOf(auth)) return {};
