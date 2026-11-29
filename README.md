@@ -14,6 +14,18 @@ magpie plugin add /path/to/codely-magpie-plugin
 
 Requires the Codely CLI on `PATH` (the Codely desktop app installs it). If it is elsewhere, set `CODELY_CLI` to its binary.
 
+## Compatibility
+
+Tested with Codely CLI `1.0.0-release.76.819c700`, magpie `0.1.5085`, on Windows.
+
+- Every user signs in with **their own** Codely account; the repository carries no credentials.
+- The Codely desktop app must be installed and signed in; its CLI must be on `PATH` (the installer adds it).
+- If Codely keeps its sign-in somewhere else, set `CODELY_SETTINGS` to that file, or use **Codely session token** and paste `ContinueAccessToken`.
+- If the CLI is not on `PATH`, set `CODELY_CLI` to `codely.exe` / `codely`, or `CODELY_SIGNING_KEY` to the 64-hex constant from it.
+- A different backend: set `CODELY_WEB` and `CODELY_API`.
+- macOS / Linux are untested; the same `~/.codely/cowork-settings.json` is assumed, otherwise paste the token.
+- If Codely changes its signing scheme, the plugin needs an update.
+
 ## Sign in
 
 ```sh

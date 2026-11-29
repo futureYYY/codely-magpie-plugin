@@ -1,6 +1,6 @@
 {
   "name": "opencode-codely-auth",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Codely (Tuanjie Cowork) subscriptions in OpenCode and magpie",
   "type": "module",
   "main": "./opencode.mjs",

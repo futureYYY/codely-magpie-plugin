@@ -4,8 +4,8 @@ import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
 const ID = "codely";
-const WEB = "https://codely.tuanjie.cn";
-const API = "https://codely-litellm.tuanjie.cn/v1";
+const WEB = process.env.CODELY_WEB || "https://codely.tuanjie.cn";
+const API = process.env.CODELY_API || "https://codely-litellm.tuanjie.cn/v1";
 const UA = "codely-cli/1.0.0-release.76.819c700 (win32; x64)";
 const NPM = "@ai-sdk/openai-compatible";
 
@@ -89,7 +89,7 @@ function credFromToken(token, refresh = "") {
 }
 
 function importFromApp() {
-  const file = join(homedir(), ".codely", "cowork-settings.json");
+  const file = process.env.CODELY_SETTINGS || join(homedir(), ".codely", "cowork-settings.json");
   let settings;
   try {
     settings = JSON.parse(readFileSync(file, "utf8"));
