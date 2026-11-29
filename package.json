@@ -1,7 +1,7 @@
 {
   "name": "opencode-codely-auth",
-  "version": "0.1.2",
-  "description": "Codely (Tuanjie Cowork) subscriptions in OpenCode and magpie",
+  "version": "0.1.3",
+  "description": "把团结 Codely（Tuanjie Cowork）的订阅接入 magpie 和 OpenCode。Codely (Tuanjie Cowork) subscription provider for magpie and OpenCode.",
   "type": "module",
   "main": "./opencode.mjs",
   "exports": {
@@ -10,6 +10,7 @@
   "files": [
     "opencode.mjs",
     "README.md",
+    "README.en.md",
     "LICENSE"
   ],
   "keywords": [
@@ -28,8 +29,8 @@
   "magpie": {
     "name": "Codely",
     "summary": {
-      "en": "Codely (Tuanjie Cowork) subscriptions in magpie and OpenCode.",
-      "zh": "把团结 Codely 的订阅接入 magpie 和 OpenCode。"
+      "zh": "把团结 Codely 的订阅接入 magpie 和 OpenCode。",
+      "en": "Codely (Tuanjie Cowork) subscriptions in magpie and OpenCode."
     },
     "icon": "https://codely.tuanjie.cn/favicon.ico"
   }
