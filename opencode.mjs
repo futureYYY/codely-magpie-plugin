@@ -178,7 +178,13 @@ async function codelyCheckin() {
   const c = contentOf(claim.json);
   if (claim.status !== 200) return { outcome: "failed", message: `Codely check-in: HTTP ${claim.status}` };
   if (c?.outcome === "failed" || c?.error) return { outcome: "failed", message: String(c.error || "claim failed") };
-  return { outcome: "claimed", ...(credit() ? { credit: credit() } : {}) };
+  let after = snap;
+  try {
+    const again = await localPost(port, "controlPlane/initUosPointsCheckIn", {}, workspace);
+    after = contentOf(again.json) || snap;
+  } catch {}
+  const amount = Number(after?.rewards?.[0]?.quantity ?? snap?.rewards?.[0]?.quantity);
+  return { outcome: "claimed", ...(Number.isFinite(amount) && amount > 0 ? { credit: amount } : {}) };
 }
 
 function signingKey(cliKey) {
