@@ -142,6 +142,7 @@ async function codelyCheckin() {
   let workspace = "";
   try {
     const res = await fetch(`http://127.0.0.1:${port}/api/tauri/hub/workspaces`, {
+      headers: { Origin: `http://127.0.0.1:${port}` },
       signal: AbortSignal.timeout(8000),
     });
     if (res.ok) {
@@ -153,15 +154,27 @@ async function codelyCheckin() {
   } catch {
     return { outcome: "inactive", message: "Codely is not running; open Codely to check in" };
   }
-  if (!workspace) return { outcome: "inactive", message: "Open Codely once so it has a workspace" };
+  if (!workspace) workspace = join(homedir(), ".codely", "Default");
   let init;
   try {
     init = await localPost(port, "controlPlane/initUosPointsCheckIn", {}, workspace);
   } catch {
     return { outcome: "inactive", message: "Codely is not running; open Codely to check in" };
   }
-  const snap = contentOf(init.json);
-  if (!snap) return { outcome: "failed", message: `Codely check-in: unreadable snapshot (HTTP ${init.status})` };
+  let snap = contentOf(init.json);
+  if (!snap) {
+    await new Promise((r) => setTimeout(r, 1500));
+    try {
+      const again = await localPost(port, "controlPlane/initUosPointsCheckIn", {}, workspace);
+      snap = contentOf(again.json);
+    } catch {}
+  }
+  if (!snap) {
+    return {
+      outcome: "failed",
+      message: "Codely's control plane returned no snapshot; restart Codely (its hubcore sign-in sync failed) and try again",
+    };
+  }
   const credit = () => {
     const q = Number(snap?.rewards?.[0]?.quantity);
     return Number.isFinite(q) && q > 0 ? q : undefined;
